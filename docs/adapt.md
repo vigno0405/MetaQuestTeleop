@@ -5,30 +5,30 @@ hide-toc: true
 # ADAPT hand
 
 The ADAPT hand is a tendon-driven robot hand with five fingers, 20 joints and 13 motors.
-`metaquest_teleop.adapt` converts your hand into angles for its joints or its motors, always within
-the limits of the robot.
+`metaquest_teleop.adapt` converts the human hand into angles for its joints or its motors, always
+within the limits of the robot.
 
-This is less obvious than it sounds, because the robot is not shaped like you. Its bones have other
-lengths and its thumb sits in another place. If you simply copied your joint angles, a pinch of
-yours would not be a pinch of the robot. So the fingers are *fitted*: they take the pose that brings
-their joints and tips closest to yours. The thumb is too different for that, and follows a
-calibration.
+This is less obvious than it sounds, because the robot doesn't have the proportions of a human hand.
+Its bones have other lengths and its thumb sits in another place. If the joint angles were simply
+copied, a human pinch would not be a pinch of the robot. So the fingers are *fitted*: they take the
+pose that brings their joints and tips closest to the human ones. The thumb is too different for
+that, and follows a calibration.
 
 ## Try it
 
-Your hand is on the left, and on the right is the ADAPT hand as its motors would place it. Angles in
-amber are at a limit of the robot.
+The human hand is on the left, and on the right is the ADAPT hand as its motors would place it.
+Angles in amber are at a limit of the robot.
 
-<iframe class="demo" src="_static/view.html?demo&mode=adapt&hand=right" title="Your hand next to the ADAPT hand it drives" loading="lazy"></iframe>
+<iframe class="demo" src="_static/view.html?demo&mode=adapt&hand=right" title="The human hand next to the ADAPT hand it drives" loading="lazy"></iframe>
 
-While `metaquest-teleop` is running, you find the same view with your real hand at
-**http://localhost:8012/view?mode=adapt**. The **Room** view can show the robot at your wrist, in
-place of your own hand:
+While `metaquest-teleop` is running, the same view with the real hand is at
+**http://localhost:8012/view?mode=adapt**. The **Room** view can show the robot at the wrist, in
+place of the human hand:
 
 <iframe class="demo" src="_static/view.html?demo&mode=room&hand=right&show=adapt" title="The ADAPT hand where the robot goes, in the room" loading="lazy"></iframe>
 
-These pictures follow your hand all the time, also while the robot holds. To know what the robot
-really gets, look at the **robot** line or at the ROS topics.
+These pictures follow the human hand all the time, also while the robot holds. To know what the
+robot really gets, look at the **robot** line or at the ROS topics.
 
 ## In Python
 
@@ -42,11 +42,11 @@ with QuestHands() as quest:
             continue
         joints = adapt.joint_angles(hand)  # (20,) rad, in adapt.JOINTS order
         motors = adapt.motor_angles(hand)  # (13,) rad, in adapt.MOTORS order
-        wrist = adapt.wrist_pose(hand)     # where your wrist is, and how it faces
+        wrist = adapt.wrist_pose(hand)     # where the wrist is, and how it faces
 ```
 
-Which one should you use? If your controller works with joints, as Virtual Model Control does, take
-`joints`. If you have a PID on each motor, take `motors`. They describe the same pose.
+The choice depends on the controller. A controller that works with joints, such as Virtual Model
+Control, takes `joints`. A PID on each motor takes `motors`. They describe the same pose.
 
 For a real robot, [Teleop](teleop.md) is usually a better choice than these functions, because it
 also takes care of the pauses and of the moments in which a hand is not visible. Its commands
@@ -59,17 +59,17 @@ contain the same joints and motors.
 
 ## The wrist
 
-`adapt.wrist_pose(hand)` gives you the position of your wrist in the room, in meters, and its
+`adapt.wrist_pose(hand)` returns the position of the wrist in the room, in meters, and its
 orientation with the axes of the ADAPT hand:
 
 - **+z** points to the fingertips,
 - **+y** points out on the side of the palm,
 - **−x** points to the thumb.
 
-If a robot arm brings the base of the ADAPT hand to this pose, the robot faces the same way as your
-hand.
+If a robot arm brings the base of the ADAPT hand to this pose, the robot faces the same way as the
+human hand.
 
-The ADAPT hand also has a wrist of its own, with two motors. We don't use it: the arm turns the
+The ADAPT hand also has a wrist of its own, with two motors. It isn't used here: the arm turns the
 whole hand, and the wrist stays at zero. The topic `/metaquest/adapt/motors` ends with these two
 motors at 0, so that a controller which moves every motor of the list also keeps the wrist in place.
 
@@ -91,5 +91,5 @@ geometry, the limits and the order of the motors are those of `virtualmodelcontr
 
 ## Where to go next
 
-- If the thumb of the robot doesn't follow yours well, [calibrate it](calibrate.md).
-- If you want to know how the fingers are fitted, read [how the conversion works](retargeting.md).
+- If the thumb of the robot doesn't follow the human thumb well, [calibrate it](calibrate.md).
+- The fit of the fingers is explained in [how the conversion works](retargeting.md).

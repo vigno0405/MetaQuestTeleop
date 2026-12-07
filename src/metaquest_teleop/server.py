@@ -22,7 +22,7 @@ from .hands import Frame, decode
 
 PAGE = Path(__file__).with_name("client.html")
 VIEW = Path(__file__).with_name("view.html")
-#: The port of the page and the stream unless you choose another.
+#: The port of the page and the stream unless another is chosen.
 DEFAULT_PORT = 8012
 _HANDS_OFFSET = 48
 _KEPT = {  # the hands kept, and their part of a binary frame
@@ -100,7 +100,7 @@ class QuestHands:
     events : collections.deque
         The last six ``(time.time(), text)`` status events.
     calibration : pathlib.Path or None
-        The file the 3D view saves the ADAPT calibration you make in it to, all of it at every point
+        The file the 3D view saves the ADAPT calibration made in it to, all of it at every point
         (``metaquest-teleop --calibration`` sets it); None, the default: the 3D view does not calibrate.
     """
 
@@ -318,9 +318,9 @@ class QuestHands:
 
     @staticmethod
     def _adapt_status() -> dict:
-        """The ADAPT mapping as it is now, for the 3D view to map your hand as the library does:
-        whether it fits the fingers (adapt.FIT), the angles of yours each joint follows
-        (adapt.FOLLOWS) and the calibration (adapt.CALIBRATION), as rows [your angle(s)..., its angle]."""
+        """The ADAPT mapping as it is now, for the 3D view to map the human hand as the library does:
+        whether it fits the fingers (adapt.FIT), the human angles each joint follows
+        (adapt.FOLLOWS) and the calibration (adapt.CALIBRATION), as rows [human angle(s)..., its angle]."""
         from . import adapt  # noqa: PLC0415 -- adapt imports this module, through fake
 
         return {"adapt_fit": bool(adapt.FIT), "follows": {joint: list(names) for joint, names in adapt.FOLLOWS.items()},
@@ -351,7 +351,7 @@ class QuestHands:
             body = await request.json()
             joint = body["joint"]
             if not adapt.FOLLOWS.get(joint):
-                raise ValueError(f"{joint!r} is not an ADAPT joint that follows yours")
+                raise ValueError(f"{joint!r} is not an ADAPT joint that follows a human angle")
             if body.get("points") is None:
                 adapt.reset_calibration(joint)
             else:

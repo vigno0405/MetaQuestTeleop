@@ -74,8 +74,8 @@ def _status(quest: QuestHands) -> Panel:
     if quest.teleop is not None:
         command = quest.teleop.command()
         if not command.hold:
-            robot = Text.assemble(_dot(True), f"moving with your {quest.teleop.drive} hand",
-                                  (f"   pinch your {quest.teleop.gesture} hand to hold", "dim"))
+            robot = Text.assemble(_dot(True), f"moving with the {quest.teleop.drive} hand",
+                                  (f"   pinch the {quest.teleop.gesture} hand to hold", "dim"))
         else:
             robot = Text.assemble(_dot(None if "pinching" in command.reason else False),
                                   f"holding: {command.reason}")
@@ -125,7 +125,7 @@ def _adapt_cell(joints: np.ndarray, i: int) -> Text:
 
 
 def _adapt(hand: Hand | None) -> Panel:
-    """The ADAPT hand for your hand as it is: the pose it can take. Whether the robot moves or holds
+    """The ADAPT hand for the human hand as it is: the pose it can take. Whether the robot moves or holds
     is on the robot line."""
     if hand is None:
         return Panel(Text("not tracked", style="dim"), title="[bold yellow]ADAPT[/]  [dim]○",
@@ -134,7 +134,7 @@ def _adapt(hand: Hand | None) -> Panel:
     info = Table.grid(padding=(0, 2))
     info.add_column(style="yellow")
     info.add_row("wrist", Text.assemble(f"yaw {_deg(0.0)}  pitch {_deg(0.0)}", ("   fixed: a PID holds it", "dim")))
-    info.add_row("", "")  # so the table starts on the same line as your hand's
+    info.add_row("", "")  # so the table starts on the same line as the human hand's
     info.add_row("", "")
 
     table = Table(box=None, padding=(0, 1), header_style="dim", show_edge=False,
@@ -157,7 +157,7 @@ def render(quest: QuestHands, width: int = 120) -> Group:
     fresh = frame is not None and time.time() - frame.received < _STALE_S
     sides = ("left", "right") if quest.hands == "both" else (quest.hands,)
     panels = [_hand(side, frame.hand(side) if fresh else None) for side in sides]
-    if quest.teleop is not None and quest.teleop.adapt:  # the ADAPT hand, next to yours
+    if quest.teleop is not None and quest.teleop.adapt:  # the ADAPT hand, next to the human hand
         panels.append(_adapt(frame.hand(quest.teleop.drive) if fresh else None))
     columns = min(len(panels), max(1, width // 52))
     if columns > 1:

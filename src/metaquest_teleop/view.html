@@ -134,7 +134,7 @@
   <div class="seg" data-key="mode">
     <button data-value="room" title="Both hands where they are, in the headset's space">Room</button>
     <button data-value="hand" title="One hand in its wrist's frame: only the fingers move">Hand</button>
-    <button data-value="adapt" title="Your hand next to the ADAPT hand it drives">ADAPT</button>
+    <button data-value="adapt" title="The human hand next to the ADAPT hand it drives">ADAPT</button>
   </div>
   <div class="seg" data-key="side" id="side-seg">
     <button data-value="right">Right hand</button>
@@ -146,8 +146,8 @@
     <button data-toggle="axes" title="The axes of the space and of the wrist">Axes</button>
   </div>
   <div class="seg" data-key="show" id="show-seg">
-    <button data-value="hand" title="Your hands, where they are">Your hand</button>
-    <button data-value="adapt" title="The ADAPT hand for your hand, instead of it: at your wrist, its own wrist straight (0, 0)">ADAPT hand</button>
+    <button data-value="hand" title="The hands, where they are">Human hand</button>
+    <button data-value="adapt" title="The ADAPT hand for the human hand, instead of it: at the human wrist, its own wrist straight (0, 0)">ADAPT hand</button>
   </div>
   <div class="seg"><button id="reset" title="Back to the starting viewpoint (or double-click)">Reset view</button></div>
 </div>
@@ -189,12 +189,12 @@
 
 <div class="panel" id="calibrate" hidden>
   <div class="head"><b>Calibrate <span id="cal-state"></span></b>
-    <div class="seg"><button id="cal-freeze" title="Hold your hand still in the view, and let go of the pose (Space)">Freeze</button></div></div>
+    <div class="seg"><button id="cal-freeze" title="Hold the hand still in the view, and let go of the pose (Space)">Freeze</button></div></div>
   <label>joint <select id="cal-joint"></select></label>
   <div class="mono" id="cal-yours"></div>
   <label>ADAPT <input type="range" id="cal-value" step="1"><span id="cal-value-text"></span></label>
-  <div class="seg"><button id="cal-add" title="Your angles now give the ADAPT joint this angle">Add point</button>
-    <button id="cal-reset" title="Remove your points for this joint: back to the points the library comes with">Reset joint</button></div>
+  <div class="seg"><button id="cal-add" title="The human angles now give the ADAPT joint this angle">Add point</button>
+    <button id="cal-reset" title="Remove the added points for this joint: back to the points the library comes with">Reset joint</button></div>
   <table class="angles mono" id="cal-points"></table>
   <div class="caption" id="cal-error"></div>
   <div class="caption" id="cal-note"></div>
@@ -336,7 +336,7 @@ function fakePose(t, side) {
            quaternion: [0, Math.sin(yaw / 2), 0, Math.cos(yaw / 2)] };
 }
 // The ADAPT hand, as metaquest_teleop.adapt, in the same order: the hand, its motors and limits,
-// your angles, the calibration, the fit, and its joints and wrist.
+// the human angles, the calibration, the fit, and its joints and wrist.
 
 // -- The hand: joints and geometry (virtualmodelcontrol.robots.adapt), in its base frame [m].
 const ADAPT_NAMES = [
@@ -461,9 +461,9 @@ function adaptMotors(joints, clip = true) {
   return clip ? q.map((v, m) => Math.min(Math.max(v, low[m]), high[m])) : q;
 }
 
-// -- Your angles.
+// -- The human angles.
 const YOUR_COLUMNS = ["base", "spread", "middle", "tip"];
-// Your angles that the ADAPT joints follow, by name, in degrees, as adapt.your_angles: each finger's
+// The human angles that the ADAPT joints follow, by name, in degrees, as adapt.your_angles: each finger's
 // base, spread, middle and tip, and the thumb's turn (its first bone, in the ADAPT axes, turned
 // about the hand's long axis as the ADAPT's CMC1 turns its own).
 function adaptYours(angles, joints) {
@@ -476,8 +476,8 @@ function adaptYours(angles, joints) {
   return out;
 }
 
-// -- The calibration: the angles of yours that each joint follows, as adapt.FOLLOWS, and its
-// points, as adapt.CALIBRATION: per joint, [your angle(s)..., its angle], degrees.
+// -- The calibration: the human angles that each joint follows, as adapt.FOLLOWS, and its
+// points, as adapt.CALIBRATION: per joint, [human angle(s)..., its angle], degrees.
 let adaptFollows = Object.fromEntries(ADAPT_NAMES.map((j) => {  // metaquest-teleop sends its own
   const [digit, joint] = j.split("_");
   if (digit === "thumb") {
@@ -494,12 +494,12 @@ const ADAPT_CALIBRATION = {
   ring_spread: [[-15, 17], [0, 0]], ring_MCP: [[0, 0], [90, 86]], ring_PIP: [[0, 0], [90, 69]], ring_DIP: [[0, 0], [60, 69]],
   pinky_spread: [[-25, 17], [0, 0]], pinky_MCP: [[0, 0], [90, 86]], pinky_PIP: [[0, 0], [90, 69]], pinky_DIP: [[0, 0], [60, 69]],
 };
-let adaptCalibration = ADAPT_CALIBRATION;  // metaquest-teleop sends its own, which you may change
+let adaptCalibration = ADAPT_CALIBRATION;  // metaquest-teleop sends its own, which can be changed
 
-// The ADAPT joint's angle (degrees) for these angles of yours (degrees), as adapt.calibrated: the
-// line closest to its points (for two angles of yours, the plane), by least squares.
+// The ADAPT joint's angle (degrees) for these human angles (degrees), as adapt.calibrated: the
+// line closest to its points (for two human angles, the plane), by least squares.
 const adaptLines = {};  // joint -> [the points it was fitted to, its line]
-function adaptLine(points, k) {  // [its angle at yours all 0, then per degree of each]
+function adaptLine(points, k) {  // [its angle with the human ones all 0, then per degree of each]
   const rows = points.map((p) => [1].concat(p.slice(0, k)));
   const ata = rows[0].map((_, r) => rows[0].map((__, c) => rows.reduce((s, row) => s + row[r] * row[c], 0)));
   const aty = rows[0].map((_, r) => rows.reduce((s, row, i) => s + row[r] * points[i][k], 0));
@@ -525,7 +525,7 @@ let adaptFit = true;  // metaquest-teleop sends its adapt.FIT
 const ADAPT_POINT_WEIGHTS = [0.5, 0.7, 1.0];
 const ADAPT_PINCH_REACH = 0.03, ADAPT_PINCH_WEIGHT = 3.0, ADAPT_PULL = 0.0005, ADAPT_ITERATIONS = 24;
 
-// For your hand (`joints`: 25 rows of x, y, z, qx, qy, qz, qw), with your knuckles on the ADAPT's:
+// For the human hand (`joints`: 25 rows of x, y, z, qx, qy, qz, qw), with the human knuckles on the ADAPT's:
 // where each ADAPT finger's PIP, DIP and tip should be, the gaps from the thumb tip to each
 // fingertip, and how much each gap counts, as adapt._targets.
 function adaptTargets(joints) {
@@ -550,14 +550,14 @@ function adaptTargets(joints) {
   return [goal, gaps, pinch];
 }
 
-// How far the ADAPT fingers are from yours with these motors, and the Jacobian (rows x 13 motors).
+// How far the ADAPT fingers are from the human ones with these motors, and the Jacobian (rows x 13 motors).
 function adaptResiduals(motors, goal, gaps, pinch, start) {
   const q = ADAPT_COUPLING.map((row) => row.reduce((s, c, m) => s + c * motors[m], 0));
   const [P, A] = adaptChains(q);
   // A point moves with each joint before it: d point / d angle = axis x (point - joint).
   const turn = (d, i, j) => (j <= i - 2 ? cross(A[d][j], sub(P[d][i], P[d][j + 1])) : [0, 0, 0]);
   const r = [], rows = [];
-  for (let f = 1; f < 5; f++) {  // each finger's PIP, DIP and tip on yours
+  for (let f = 1; f < 5; f++) {  // each finger's PIP, DIP and tip on the human ones
     for (let n = 0; n < 3; n++) {
       const i = n + 3, w = ADAPT_POINT_WEIGHTS[n], e = sub(P[f][i], goal[f - 1][n]);
       const cols = [0, 1, 2, 3].map((j) => turn(f, i, j));
@@ -569,7 +569,7 @@ function adaptResiduals(motors, goal, gaps, pinch, start) {
       }
     }
   }
-  for (let f = 1; f < 5; f++) {  // pinches: the thumb tip as near each fingertip as yours
+  for (let f = 1; f < 5; f++) {  // pinches: the thumb tip as near each fingertip as the human one
     const w = pinch[f - 1], e = sub(sub(P[0][5], P[f][5]), gaps[f - 1]);
     const thumb = [0, 1, 2, 3].map((j) => turn(0, 5, j)), finger = [0, 1, 2, 3].map((j) => turn(f, 5, j));
     for (let x = 0; x < 3; x++) {
@@ -608,7 +608,7 @@ function solveLinear(A, b) {
   return x;
 }
 
-// The motor angles that put the ADAPT fingers closest to yours, the thumb where the calibration
+// The motor angles that put the ADAPT fingers closest to the human ones, the thumb where the calibration
 // puts it, as adapt._solve: Levenberg-Marquardt from the joint-for-joint pose (`wanted`), within
 // the motors' ranges if `clip`.
 const adaptLast = {};  // clip -> [joints, calibration, motors, override]: the last fit, for the next caller of that frame
@@ -652,14 +652,14 @@ function adaptFitMotors(wanted, joints, clip = true, override = null) {
 }
 
 // -- Joints and wrist.
-// The 20 ADAPT joint angles for your hand: `angles` (5 rows of base, spread, middle, tip) and
+// The 20 ADAPT joint angles for the human hand: `angles` (5 rows of base, spread, middle, tip) and
 // `joints` (25 rows of x, y, z, qx, qy, qz, qw), as adapt.joint_angles. The thumb follows the
 // calibration; with the fit (`fit`, by default as metaquest-teleop's adapt.FIT) the fingers take
-// the pose closest to yours around it, else they follow the calibration too; then the pose the
+// the pose closest to the human ones around it, else they follow the calibration too; then the pose the
 // ADAPT hand can take (each DIP mimics its PIP, one motor spreads the fingers). `coupled` false:
 // the joint-for-joint angles, before the motors. `override`, [joint, radians]: that joint at that
 // angle instead, as a new calibration point would put it; a thumb joint moves alone, so that while
-// you try a point only the joint you calibrate moves.
+// a point is tried, only the calibrated joint moves.
 function adaptJoints(angles, joints, clip = true, coupled = true, fit = adaptFit, override = null) {
   const wanted = adaptWanted(angles, joints);
   const thumb = override && override[0] < 4;
@@ -680,7 +680,7 @@ function adaptPositions(joints) {
   return Object.fromEntries(ADAPT_DIGITS.map((digit, d) => [digit, points[d]]));
 }
 
-// Your wrist with the ADAPT base frame's axes, as adapt.wrist_pose: (x, y, z, qx, qy, qz, qw).
+// The human wrist with the ADAPT base frame's axes, as adapt.wrist_pose: (x, y, z, qx, qy, qz, qw).
 function adaptWrist(joint) {
   const r = quatToMat(joint.slice(3, 7)).map((row) => [row[0], -row[1], -row[2]]);
   return joint.slice(0, 3).concat(matToQuat(r));
@@ -721,13 +721,13 @@ const state = {
   mode: ["hand", "adapt"].includes(params.get("mode")) ? params.get("mode") : "room",
   side: params.get("hand") === "left" ? "left" : "right",
   follow: true, trail: true, axes: true,
-  show: params.get("show") === "adapt" ? "adapt" : "hand",  // in Room: your hand, or the ADAPT hand
+  show: params.get("show") === "adapt" ? "adapt" : "hand",  // in Room: the human hand, or the ADAPT hand
 };
-// Calibrating (metaquest-teleop --calibration): your hand frozen or not, the joint, whether you
-// moved its slider since, and what the panel shows.
+// Calibrating (metaquest-teleop --calibration): the hand frozen or not, the joint, whether its
+// slider has moved since, and what the panel shows.
 const cal = { frozen: false, joint: "thumb_IP", touched: false, options: "", shown: "" };
-// The starting viewpoints. Room: about where your eyes are, a little above and towards the
-// middle from the selected hand, so it looks as you see it. Hand: from the thumb's side.
+// The starting viewpoints. Room: about where the eyes are, a little above and towards the
+// middle from the selected hand, so it looks as the user sees it. Hand: from the thumb's side.
 function home(mode, side) {
   const s = side === "right" ? 1 : -1;
   if (mode === "adapt") return { yaw: -0.15 * s, pitch: 0.15, dist: 0.6, target: [0.0, 0.06, 0.0] };
@@ -755,7 +755,7 @@ function connect() {
     if (msg.status && msg.status.calibration) adaptCalibration = msg.status.calibration;
     if (msg.status && msg.status.follows) adaptFollows = msg.status.follows;
     if (msg.status && typeof msg.status.adapt_fit === "boolean") adaptFit = msg.status.adapt_fit;
-    if (msg.frame && !cal.frozen) {  // frozen: your hand stays as it was
+    if (msg.frame && !cal.frozen) {  // frozen: the human hand stays as it was
       frame = msg.frame;
       lastFrameAt = performance.now();
       everFrame = true;
@@ -945,7 +945,7 @@ function draw() {
   trail = trail.filter(([t]) => now - t < TRAIL_S * 1000);
 
   if (state.mode === "room") {
-    const robot = state.show === "adapt" ? adaptNow() : null;  // the ADAPT hand, instead of yours
+    const robot = state.show === "adapt" ? adaptNow() : null;  // the ADAPT hand, instead of the human hand
     const focus = state.show === "adapt" ? robot && robotPalm(robot) : hand && palm(hand);
     if (state.follow && focus && alive) view.target = lerp(view.target, focus, 0.12);
     const cam = camera(view, width, height);
@@ -987,8 +987,8 @@ function draw() {
   requestAnimationFrame(draw);
 }
 
-// The ADAPT hand for your hand as it is, in the room: its base at your wrist, with the ADAPT axes,
-// and the pose it can take for yours (as in the ADAPT view and the dashboard).
+// The ADAPT hand for the human hand as it is, in the room: its base at the human wrist, with the ADAPT axes,
+// and the pose it can take for the human hand (as in the ADAPT view and the dashboard).
 function adaptNow() {
   const hand = frame && frame[state.side];
   return hand ? { wrist: adaptWrist(hand.joints[0]), joints: adaptJoints(handAngles(hand), hand.joints) } : null;
@@ -996,7 +996,7 @@ function adaptNow() {
 
 const robotPalm = (robot) => add(robot.wrist.slice(0, 3), matVec(quatToMat(robot.wrist.slice(3, 7)), [0, 0, 0.05]));
 
-// Where the trail goes: the ADAPT hand's wrist when it is shown in Room, else your wrist.
+// Where the trail goes: the ADAPT hand's wrist when it is shown in Room, else the human wrist.
 function trailPoint() {
   if (state.mode === "room" && state.show === "adapt") {
     const robot = adaptNow();
@@ -1006,13 +1006,13 @@ function trailPoint() {
   return hand ? hand.joints[0].slice(0, 3) : null;
 }
 
-// The ADAPT hand drawn as your hand is: its forearm straight on (its wrist stays at 0, 0), its
+// The ADAPT hand drawn as the human hand is: its forearm straight on (its wrist stays at 0, 0), its
 // fingers where its motors put them.
 function addRobot(cam, robot, alpha) {
   const motors = adaptMotors(robot.joints);
   const pts = adaptInRoom(robot.wrist, ADAPT_COUPLING.map((row) => row.reduce((s, c, m) => s + c * motors[m], 0)));
   const r = quatToMat(robot.wrist.slice(3, 7)), o = robot.wrist.slice(0, 3);
-  // The sleeve's frame (your wrist's axes) is the ADAPT base frame turned half a turn about x.
+  // The sleeve's frame (the human wrist's axes) is the ADAPT base frame turned half a turn about x.
   addSleeve(cam, (l) => add(o, matVec(r, add(ADAPT_PALM, [l[0], -l[1], -l[2]]))), alpha);
   addPoly(cam, [pts.wrist].concat(ADAPT_DIGITS.map((d) => pts[d][0])), "rgba(230, 237, 243, 0.14)", alpha);
   ADAPT_DIGITS.forEach((d, f) => {
@@ -1025,16 +1025,16 @@ function addRobot(cam, robot, alpha) {
   if (state.axes) addAxes(cam, o, r, 0.06, null, alpha);
 }
 
-// Your hand on the left; on the right the ADAPT hand, where its motors would put it.
+// The human hand on the left; on the right the ADAPT hand, where its motors would put it.
 const ADAPT_GAP = 0.095;  // m, from the middle to each wrist
 const handAngles = (hand) => FINGERS.map((_, f) => [0, 1, 2, 3].map((c) => hand.angles[ANGLE_NAMES[4 * f + c]]));
 
 function drawAdapt(cam, hand, alpha) {
   const you = (p) => [p[0] - ADAPT_GAP, p[1], p[2]];
-  const fromWrist = (l) => [l[0], -l[2], l[1]];  // your wrist's frame (and the sleeve) to the screen
+  const fromWrist = (l) => [l[0], -l[2], l[1]];  // the human wrist's frame (and the sleeve) to the screen
   addSleeve(cam, (l) => you(fromWrist(l)), alpha);
   addHand(cam, handFrame(hand.joints).map(you), alpha);
-  addLabel(cam, you([-0.03, 0.215, 0]), "your hand", WRIST_COLOR, alpha);
+  addLabel(cam, you([-0.03, 0.215, 0]), "human hand", WRIST_COLOR, alpha);
 
   // The ADAPT base frame to the screen, with its wrist (the palm's origin) at the robot's place.
   const robot = (a) => [a[0] - ADAPT_PALM[0] + ADAPT_GAP, a[2] - ADAPT_PALM[2], -(a[1] - ADAPT_PALM[1])];
@@ -1110,7 +1110,7 @@ const adaptJointCells = adaptTable("adapt-joints", ADAPT_JOINT_ROWS);
 const adaptMotorCells = adaptTable("adapt-motors", ADAPT_MOTOR_ROWS);
 
 // The ADAPT tables for `joints` (a pose it can take: each DIP its PIP, one spread for all), with
-// `wanted`, your angles joint by joint, in the tooltips when known.
+// `wanted`, the human angles joint by joint, in the tooltips when known.
 function updateAdaptPanel(joints, wanted = null) {
   const motors = joints ? adaptMotors(joints) : null;
   adaptJointCells.forEach(([cell, i]) => {
@@ -1119,7 +1119,7 @@ function updateAdaptPanel(joints, wanted = null) {
     const atLimit = [lo, hi].some((edge) => edge !== 0 && Math.abs(joints[i] - edge) < 1e-6);
     cell.textContent = deg(joints[i], spread);
     cell.className = atLimit ? "out" : "";
-    cell.title = (wanted ? `yours: ${deg(wanted[i], spread)}; ` : "") + `the robot's range: ${deg(lo)} to ${deg(hi)}`;
+    cell.title = (wanted ? `human: ${deg(wanted[i], spread)}; ` : "") + `the robot's range: ${deg(lo)} to ${deg(hi)}`;
   });
   const all = motors ? motors.concat([0, 0]) : null;  // and the wrist's two, which stay at 0, 0
   adaptMotorCells.forEach(([cell, m]) => {
@@ -1133,7 +1133,7 @@ function updatePanels() {
   $("usb-line").style.display = status && status.use_adb ? "" : "none";
   if (DEMO) {
     setLine("link", "ok", "not needed: this is a demo");
-    setLine("headset", "ok", "fake, in your browser");
+    setLine("headset", "ok", "fake, in the browser");
     setLine("stream", "ok", "live, every redraw");
     syncSliders();
   } else {
@@ -1207,7 +1207,7 @@ function updatePanels() {
   const page = `http://localhost:${location.port || 80}`;
   if (!linkUp) {
     title = "Not connected";
-    body = "<p>This page gets the hands from <code>metaquest-teleop</code> (or your script using " +
+    body = "<p>This page gets the hands from <code>metaquest-teleop</code> (or a script using " +
            "<code>QuestHands</code>). Start it again; the page reconnects by itself.</p>";
   } else if (!cal.frozen && (!everFrame || age > 2)) {
     title = everFrame ? "No frames for a while" : "Waiting for hands";
@@ -1287,14 +1287,14 @@ $("demo-hint").textContent = EMBEDDED ? "Drag to turn the view; Ctrl + scroll to
 setInterval(updatePanels, 80);
 
 // ------------------------------------------------------------------------------- calibration
-// With metaquest-teleop --calibration, in the ADAPT view: freeze your hand in a pose, give an ADAPT
+// With metaquest-teleop --calibration, in the ADAPT view: freeze the hand in a pose, give an ADAPT
 // joint the angle it should take there, and add the point; metaquest-teleop saves it.
 const calOn = () => !DEMO && Boolean(status && status.calibrating) && state.mode === "adapt";
 const calIndex = () => ADAPT_NAMES.indexOf(cal.joint);
 const escapeHtml = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 // The joints it moves: the thumb's, and the fingers' when the fit does not place them.
 const calJoints = () => ADAPT_NAMES.filter((j, i) => adaptFollows[j].length && (i < 4 || !adaptFit));
-// The joint as the point you are trying would put it: [joint, radians]; null when not trying one.
+// The joint as the point being tried would put it: [joint, radians]; null when not trying one.
 const calOverride = () => (calOn() && cal.frozen && cal.touched ? [calIndex(), Number($("cal-value").value) * Math.PI / 180] : null);
 
 function toggleFreeze() {
@@ -1340,10 +1340,10 @@ function updateCalibration() {
   $("cal-freeze").classList.toggle("on", cal.frozen);
   if (hand) {
     const yours = adaptYours(handAngles(hand), hand.joints);
-    $("cal-yours").textContent = "yours: " + follows.map((name) => `${name} ${yours[name].toFixed(1)}°`).join(", ");
+    $("cal-yours").textContent = "human: " + follows.map((name) => `${name} ${yours[name].toFixed(1)}°`).join(", ");
     if (!cal.touched) slider.value = Math.round(adaptJoints(handAngles(hand), hand.joints, true, false)[calIndex()] * 180 / Math.PI);
   } else {
-    $("cal-yours").textContent = "yours: not tracked";
+    $("cal-yours").textContent = "human: not tracked";
   }
   slider.disabled = $("cal-add").disabled = !cal.frozen || !hand;
   $("cal-value-text").textContent = `${slider.value}°`;
@@ -1352,7 +1352,7 @@ function updateCalibration() {
   const shown = cal.joint + JSON.stringify(points);
   if (shown !== cal.shown) {  // only when they change: a click on a row must find it there
     cal.shown = shown;
-    $("cal-points").innerHTML = `<tr><th>yours: ${escapeHtml(follows.map((name) => name.split(" ")[1]).join(", "))}</th><th>ADAPT</th><th></th></tr>` +
+    $("cal-points").innerHTML = `<tr><th>human: ${escapeHtml(follows.map((name) => name.split(" ")[1]).join(", "))}</th><th>ADAPT</th><th></th></tr>` +
       points.map((p, n) => `<tr><td>${p.slice(0, k).map((v) => `${Number(v)}°`).join(", ")}</td><td>${Number(p[k])}°</td>` +
         `<td><button data-point="${n}" title="Remove this point"${points.length <= fewest ? " disabled" : ""}>×</button></td></tr>`).join("");
   }
@@ -1375,7 +1375,7 @@ $("cal-add").addEventListener("click", () => {
   if (!cal.frozen || !hand) return;
   const yours = adaptYours(handAngles(hand), hand.joints);
   const at = adaptFollows[cal.joint].map((name) => Math.round(yours[name] * 10) / 10);
-  const there = (p) => at.every((v, c) => p[c] === v);  // a point already at your angles: replaced
+  const there = (p) => at.every((v, c) => p[c] === v);  // a point already at these angles: replaced
   calSend((adaptCalibration[cal.joint] || []).filter((p) => !there(p)).concat([at.concat([Number($("cal-value").value)])]));
 });
 $("cal-reset").addEventListener("click", () => calSend(null));

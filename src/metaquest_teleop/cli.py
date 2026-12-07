@@ -2,9 +2,9 @@
 
     metaquest-teleop                        # then open http://localhost:8012 in the Quest browser
     metaquest-teleop --view                 # also open the 3D view of the hands in a browser
-    metaquest-teleop --print_joints         # print your joint angles and the ADAPT hand's
+    metaquest-teleop --print_joints         # print the human joint angles and the ADAPT hand's
     metaquest-teleop --no-adapt             # no ADAPT hand: no ADAPT topics, no ADAPT joints
-    metaquest-teleop --no-adapt-fit         # the ADAPT fingers through the calibration, not fitted to yours
+    metaquest-teleop --no-adapt-fit         # the ADAPT fingers through the calibration, not fitted to the human ones
     metaquest-teleop --calibration          # calibrate the ADAPT hand in the 3D view, saved to a file
     metaquest-teleop --calibration-file F   # the ADAPT hand with that calibration, not the library's
     metaquest-teleop --no-ros               # not on ROS 2 (the default publishes when ROS is found)
@@ -64,7 +64,7 @@ def joints_line(side: str, hand: Hand | None, which: str) -> str:
 
 
 def adapt_line(hand: Hand | None) -> str:
-    """The ADAPT hand's line of ``--print_joints``: its joints for your hand as it is, the pose it
+    """The ADAPT hand's line of ``--print_joints``: its joints for the human hand as it is, the pose it
     can take. (The robot's state ends the line; what it gets is on ``/metaquest/adapt/...``.)"""
     if hand is None:
         return "ADAPT  not tracked"
@@ -118,16 +118,16 @@ def main() -> int:
     parser.add_argument("--no-adb", action="store_true", help="do not set up the USB link (adb reverse) automatically")
     parser.add_argument("--plain", action="store_true", help="one status line per second instead of the dashboard")
     parser.add_argument("--print_joints", "--print-joints", action="store_true",
-                        help="print your joint angles and the ADAPT hand's instead of the dashboard")
+                        help="print the human joint angles and the ADAPT hand's instead of the dashboard")
     parser.add_argument("--view", action="store_true", help="also open the 3D view of the hands in a browser")
     parser.add_argument("--ros", dest="ros", action="store_const", const="on", default="auto",
                         help="publish on ROS 2 topics (/metaquest/...); the default when ROS 2 is found")
     parser.add_argument("--no-ros", dest="ros", action="store_const", const="off",
                         help="do not publish on ROS 2")
     parser.add_argument("--no-adapt", action="store_true",
-                        help="no ADAPT hand: no ADAPT topics or printed ADAPT joints; the teleoperation gives your own joint angles")
+                        help="no ADAPT hand: no ADAPT topics or printed ADAPT joints; the teleoperation gives the human joint angles")
     parser.add_argument("--no-adapt-fit", action="store_true",
-                        help="the ADAPT fingers through the calibration, joint for joint, instead of fitted to yours")
+                        help="the ADAPT fingers through the calibration, joint for joint, instead of fitted to the human ones")
     parser.add_argument("--calibration", action="store_true",
                         help="calibrate the ADAPT hand in the 3D view, which opens; saved to a new file in "
                              f"{adapt.CALIBRATIONS}")
@@ -175,7 +175,7 @@ def main() -> int:
         session = adapt.CALIBRATIONS / f"adapt-{time.strftime('%Y-%m-%d-%H%M%S')}.json"
         quest.calibration = session
         print(f"Calibrate the ADAPT hand in the 3D view: {quest.view_url}?mode=adapt; "
-              f"your points go to {session}", flush=True)
+              f"the points go to {session}", flush=True)
         webbrowser.open(f"{quest.view_url}?mode=adapt")
     elif args.view:
         webbrowser.open(quest.view_url)

@@ -1,8 +1,8 @@
-# Calibrate it to your hand
+# Calibrate it to a hand
 
-The thumb of the ADAPT hand follows yours through a calibration. The package comes with one, but
-hands are different. If the robot doesn't close the way you like, you can make your own in a few
-minutes. You do it by showing examples: "when my thumb is like this, the robot should be like that".
+The thumb of the ADAPT hand follows the human thumb through a calibration. The package comes with
+one, but hands are different. If the robot doesn't close as it should, a new calibration takes a few
+minutes. It is made of examples: "when the human thumb is like this, the robot should be like that".
 
 ## Make a calibration
 
@@ -16,12 +16,12 @@ The 3D view opens, with a **Calibrate** panel at the bottom right. Then repeat t
 example:
 
 1. **Choose a joint** in the panel, for instance *thumb IP*.
-2. **Make a pose** with your hand and press **Space**. The view freezes, so you can relax your hand.
+2. **Make a pose** with the hand and press **Space**. The view freezes, so the hand can relax.
 3. **Drag the ADAPT slider** until the robot looks right. Only this joint moves.
-4. Press **Add point**. From now on the robot follows your example.
+4. Press **Add point**. From now on the robot follows this example.
 5. Press **Space** again to unfreeze the view, and continue with the next pose.
 
-When you add a point, the fingers may move a little too. They are fitted around the thumb, so they
+When a point is added, the fingers may move a little too. They are fitted around the thumb, so they
 adapt to its new position, as they will on the robot.
 
 The panel lists the points of the joint. Press **×** to remove one, or **Reset joint** to go back to
@@ -31,24 +31,23 @@ thumb three.
 ### Some advice
 
 **Start with the extremes.** Show the joint fully open and fully bent. Often these two points are
-all you need.
+enough.
 
 **More points don't bend the curve.** Each joint follows the straight line closest to all its
 points. An additional point pulls the whole line towards it, and doesn't change it only there.
 
-**Remove the points you don't agree with.** The original points count as much as yours. If your
-example says something else, delete the original one. Otherwise you get a compromise between the
-two.
+**Remove the points that don't agree.** The original points count as much as the new ones. If a new
+example contradicts an original point, delete the original one. Otherwise the result is a compromise
+between the two.
 
-**The fingers don't need it.** They are fitted to your hand directly, so the panel shows only the
-thumb. If you turn the fit off with `--no-adapt-fit`, you can calibrate the fingers too. Then use
-this option also when you teleoperate.
+**The fingers don't need it.** They are fitted to the human hand directly, so the panel shows only
+the thumb. With the fit turned off by `--no-adapt-fit`, the fingers can be calibrated too. The same
+option is then needed during teleoperation.
 
-## Use your calibration
+## Use the calibration
 
-Every time you calibrate, the result goes to a new file in
-`~/.config/metaquest-teleop/calibrations/`, with a name like `adapt-2026-11-17-103000.json`. It is
-saved at every point, so you can't lose it. To use it:
+Every calibration goes to a new file in `~/.config/metaquest-teleop/calibrations/`, with a name like
+`adapt-2026-11-17-103000.json`. It is saved at every point, so nothing is lost. To use it:
 
 ```bash
 metaquest-teleop --calibration-file ~/.config/metaquest-teleop/calibrations/adapt-2026-11-17-103000.json
@@ -63,8 +62,8 @@ metaquest-teleop --calibration --calibration-file FILE
 
 ## Change it by hand
 
-The file is simple enough to edit yourself. Each point contains your angle and then the angle of the
-robot, in degrees:
+The file is simple enough to edit by hand. Each point contains the human angle and then the angle of
+the robot, in degrees:
 
 ```json
 {
@@ -75,22 +74,22 @@ robot, in degrees:
 }
 ```
 
-The CMC2 of the thumb depends on two of your angles, the base and the spread, so its points have
-three numbers. If a joint is missing in the file, it uses the points of the package.
+The CMC2 of the thumb depends on two human angles, the base and the spread, so its points have three
+numbers. If a joint is missing in the file, it uses the points of the package.
 
-You can do the same in Python:
+The same can be done in Python:
 
 ```python
 from metaquest_teleop import adapt
 
-adapt.CALIBRATION["thumb_IP"][30] = 50            # your IP at 30°: its IP at 50°
-adapt.CALIBRATION["thumb_CMC2"][(45, 25)] = -20   # your base 45° and spread 25°: its CMC2 at -20°
+adapt.CALIBRATION["thumb_IP"][30] = 50            # human IP at 30°: robot IP at 50°
+adapt.CALIBRATION["thumb_CMC2"][(45, 25)] = -20   # human base 45° and spread 25°: CMC2 at -20°
 adapt.save_calibration("mine.json")
 adapt.load_calibration("mine.json")
 adapt.reset_calibration()                         # back to the one of the package
 ```
 
-Two functions help you to find good values. `adapt.your_angles(hand)` tells you your angles at this
+Two functions help to find good values. `adapt.your_angles(hand)` returns the human angles at this
 moment, in degrees, and `adapt.calibrated("thumb_CMC2", 10, 40)` where the robot would go for a base
 of 10° and a spread of 40°.
 

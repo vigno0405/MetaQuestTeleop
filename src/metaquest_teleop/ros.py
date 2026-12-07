@@ -27,7 +27,7 @@ and, from the right hand, for the ADAPT hand (``metaquest_teleop.adapt``):
 ``/metaquest/adapt/joint_states``   sensor_msgs/JointState       its 20 joint angles, within limits
 ``/metaquest/adapt/motors``         sensor_msgs/JointState       its 13 motors, then its 2 wrist motors
                                                                  at 0: the targets of a PID
-``/metaquest/adapt/wrist``          geometry_msgs/PoseStamped    your wrist, with the ADAPT axes
+``/metaquest/adapt/wrist``          geometry_msgs/PoseStamped    the human wrist, with the ADAPT axes
 ==================================  ===========================  ===================================
 
 With a ``teleop`` (:class:`~metaquest_teleop.Teleop`: the other hand pauses the robot), the ADAPT

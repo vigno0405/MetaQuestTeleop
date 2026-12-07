@@ -4,19 +4,19 @@
 [![PyPI](https://img.shields.io/pypi/v/metaquest-teleop?color=3c5488&labelColor=13294b)](https://pypi.org/project/metaquest-teleop/)
 [![CI](https://github.com/vigno0405/MetaQuestTeleop/actions/workflows/ci.yml/badge.svg)](https://github.com/vigno0405/MetaQuestTeleop/actions/workflows/ci.yml)
 
-Put on a Meta Quest, plug it into your computer, and get your hands in Python. We wrote this package
-to teleoperate robot hands and arms, but you can use it for anything that needs hand tracking.
+Hand tracking from a Meta Quest to Python, over a USB cable. The package is made for the
+teleoperation of robot hands and arms, and works for anything else that needs hand tracking.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/vigno0405/MetaQuestTeleop/main/docs/_static/view-hand.png" width="720" alt="The 3D view: a right hand on its forearm, with its joint angles">
 </p>
 
-You don't have to install any app on the headset. It opens a web page in its own browser, and the
-page sends your hands to the computer through the USB cable, up to 120 times per second. For each
-hand you get the pose of the wrist, the position of 25 joints and 20 joint angles.
+No app has to be installed on the headset. The headset opens a web page in its own browser, and the
+page sends the hands to the computer through the USB cable, up to 120 times per second. Each hand
+consists of the pose of the wrist, the position of 25 joints and 20 joint angles.
 
 **[Read the documentation](https://vigno0405.github.io/MetaQuestTeleop/)**, or [try the 3D view in
-your browser](https://vigno0405.github.io/MetaQuestTeleop/view.html#try-it-here) without a headset.
+the browser](https://vigno0405.github.io/MetaQuestTeleop/view.html#try-it-here) without a headset.
 
 ## Installation
 
@@ -24,7 +24,7 @@ your browser](https://vigno0405.github.io/MetaQuestTeleop/view.html#try-it-here)
 pip install metaquest-teleop
 ```
 
-You also need `adb`, the Android tool that talks to the headset over USB. On Ubuntu:
+The package also needs `adb`, the Android tool that talks to the headset over USB. On Ubuntu:
 
 ```bash
 sudo apt install adb
@@ -36,18 +36,18 @@ On macOS:
 brew install --cask android-platform-tools
 ```
 
-The first time, you have to turn on developer mode and hand tracking in the headset. [Get
-started](https://vigno0405.github.io/MetaQuestTeleop/start.html) shows you where.
+The first time, developer mode and hand tracking have to be turned on in the headset. [Get
+started](https://vigno0405.github.io/MetaQuestTeleop/start.html) shows where.
 
 ## Quick start
 
-1. Connect the headset with a USB cable and run `metaquest-teleop` on your computer.
+1. Connect the headset with a USB cable and run `metaquest-teleop` on the computer.
 2. In the headset, open the browser, go to `http://localhost:8012` and press **Start**.
-3. Put the controllers down and move your hands. You should see them moving in the terminal. To see
-   them in 3D, open http://localhost:8012/view on your computer.
+3. Put the controllers down and move both hands. Their motion should appear in the terminal. To see
+   them in 3D, open http://localhost:8012/view on the computer.
 
-If you don't have a headset at hand, you can still try everything. Run `metaquest-teleop --no-adb`,
-and in a second terminal `metaquest-teleop-fake`, which sends two hands that open and close.
+Everything can also be tried without a headset. Run `metaquest-teleop --no-adb`, and in a second
+terminal `metaquest-teleop-fake`, which sends two hands that open and close.
 
 ## Use it in Python
 
@@ -61,22 +61,22 @@ with QuestHands() as quest:
             print(frame.right.wrist.position, frame.right.pinch)
 ```
 
-`frame.right` is `None` when the headset doesn't see your right hand, so always check it.
+`frame.right` is `None` when the headset doesn't see the right hand, so always check it.
 
 ## Teleoperate a robot
 
-Your right hand moves the robot and your left hand pauses it. Pinch with your left hand, and the
-robot holds still while you move to a more comfortable position. The robot also holds when the
-headset loses one of your hands.
+The right hand moves the robot and the left hand pauses it. While the left hand pinches, the robot
+holds still and the right hand can move to a more comfortable position. The robot also holds when
+the headset loses one of the hands.
 [Teleoperation](https://vigno0405.github.io/MetaQuestTeleop/teleop.html) explains how to use this in
-your code.
+a program.
 
-If you use ROS 2 (Humble or Jazzy), `metaquest-teleop` publishes everything on [ROS
+With ROS 2 (Humble or Jazzy), `metaquest-teleop` publishes everything on [ROS
 topics](https://vigno0405.github.io/MetaQuestTeleop/ros.html) as soon as ROS is sourced.
 
-The package also knows one robot hand in detail, the ADAPT hand. It converts your hand into the
-angles of its joints and motors, and you can calibrate the conversion to your own hand. If this is
-the robot you have, go to [ADAPT hand](https://vigno0405.github.io/MetaQuestTeleop/adapt.html).
+The package also knows one robot hand in detail, the ADAPT hand. It converts the human hand into the
+angles of the robot's joints and motors, and the conversion can be calibrated to each user. This is
+explained in [ADAPT hand](https://vigno0405.github.io/MetaQuestTeleop/adapt.html).
 
 ## Authors
 

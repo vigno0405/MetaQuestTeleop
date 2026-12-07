@@ -1,4 +1,4 @@
-"""Your hand on the ADAPT hand: its 20 joint angles, its 13 motor angles and the wrist's pose.
+"""The human hand on the ADAPT hand: its 20 joint angles, its 13 motor angles and the wrist's pose.
 
     from metaquest_teleop import adapt
 
@@ -6,9 +6,9 @@
     motors = adapt.motor_angles(hand)  # (13,) rad, in MOTORS order: targets for a motor PID
     wrist = adapt.wrist_pose(hand)     # the wrist, with the ADAPT base frame's axes
 
-Each ADAPT joint follows one or two angles of yours through a calibration (:data:`CALIBRATION`).
+Each ADAPT joint follows one or two human angles through a calibration (:data:`CALIBRATION`).
 The thumb always does; the fingers take the pose, around that thumb and within the hand's limits,
-that puts them closest to yours, through its forward kinematics (:data:`FIT`).
+that puts them closest to the human ones, through its forward kinematics (:data:`FIT`).
 
 The ADAPT hand is a right hand: a thumb with joints CMC1, CMC2, MCP and IP, and four fingers with
 joints spread, MCP, PIP and DIP. Its geometry, joint ranges, motor order and transmissions are
@@ -207,14 +207,14 @@ def _motors(joints: np.ndarray, clip: bool) -> np.ndarray:
     return np.clip(motors, _MOTOR_LOW, _MOTOR_HIGH) if clip else motors
 
 
-# -- Your angles ------------------------------------------------------------------------------ #
+# -- The human angles -------------------------------------------------------------------------- #
 
-# From the axes of your wrist (WebXR: -z towards the fingers, -y out of the palm) to the ADAPT
+# From the axes of the human wrist (WebXR: -z towards the fingers, -y out of the palm) to the ADAPT
 # base frame's (+z towards the fingers, +y on the palm side): a half turn about x.
 _FROM_WEBXR = np.diag([1.0, -1.0, -1.0])
 _COLUMNS = ("base", "spread", "middle", "tip")
 
-#: Your angles that the ADAPT joints follow, as the dashboard and the 3D view show them: each
+#: The human angles that the ADAPT joints follow, as the dashboard and the 3D view show them: each
 #: finger's ``base``, ``spread``, ``middle`` and ``tip`` (the thumb's too: :attr:`Hand.angles
 #: <metaquest_teleop.Hand.angles>`), and the thumb's ``turn``: how far its first bone has turned
 #: about the hand's long axis, from sideways towards the palm's front, as the ADAPT's CMC1 turns
@@ -223,17 +223,17 @@ YOUR_ANGLES = tuple(f"{finger} {column}" for finger in FINGERS for column in _CO
 
 
 def your_angles(hand: Hand) -> dict[str, float]:
-    """Your angles that the ADAPT joints follow (:data:`YOUR_ANGLES`), in degrees, by name."""
+    """The human angles that the ADAPT joints follow (:data:`YOUR_ANGLES`), in degrees, by name."""
     a = np.degrees(hand.angles)
     out = {f"{finger} {column}": float(a[f, c]) for f, finger in enumerate(FINGERS) for c, column in enumerate(_COLUMNS)}
-    d = _FROM_WEBXR @ (hand.rotations[0].T @ (hand.positions[2] - hand.positions[1]))  # your thumb's first bone
+    d = _FROM_WEBXR @ (hand.rotations[0].T @ (hand.positions[2] - hand.positions[1]))  # the human thumb's first bone
     out["thumb turn"] = float(np.degrees(np.arctan2(d[1], -d[0])))
     return out
 
 
 # -- The calibration -------------------------------------------------------------------------- #
 
-#: The angles of yours (:data:`YOUR_ANGLES`) that each ADAPT joint follows: the thumb's CMC2 two,
+#: The human angles (:data:`YOUR_ANGLES`) that each ADAPT joint follows: the thumb's CMC2 two,
 #: its base and its spread; the middle finger's spread none (it stays at 0); the others one.
 FOLLOWS = {
     "thumb_CMC1": ("thumb turn",), "thumb_CMC2": ("thumb base", "thumb spread"),
@@ -244,12 +244,12 @@ FOLLOWS = {
     "pinky_spread": ("pinky spread",), "pinky_MCP": ("pinky base",), "pinky_PIP": ("pinky middle",), "pinky_DIP": ("pinky tip",),
 }  # fmt: skip
 
-#: The calibration: for each ADAPT joint, points of yours and the angle it takes there, in
-#: degrees: ``{your angle: its angle}``; for the thumb's CMC2, ``{(your base, your spread): its
-#: angle}`` (:data:`FOLLOWS`). Each joint follows the line closest to its points (for two angles
-#: of yours, the plane), by least squares: through them with two points (three for a plane), their
+#: The calibration: for each ADAPT joint, points of the human hand and the angle it takes there, in
+#: degrees: ``{human angle: its angle}``; for the thumb's CMC2, ``{(human base, human spread): its
+#: angle}`` (:data:`FOLLOWS`). Each joint follows the line closest to its points (for two human
+#: angles, the plane), by least squares: through them with two points (three for a plane), their
 #: best fit with more. Then within its limits (:data:`JOINT_LIMITS`). At least two points, at
-#: different angles of yours (for two angles, three not on one line).
+#: different human angles (for two angles, three not on one line).
 #:
 #: These are the library's points. Change them at any time, in Python or in the 3D view
 #: (``metaquest-teleop --calibration``, which saves each calibration to a file in
@@ -272,23 +272,23 @@ CALIBRATIONS = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config"
 
 
 def _line(joint: str, points: dict) -> np.ndarray:
-    """The line closest to a joint's points (for two angles of yours, the plane), by least squares:
-    its angle at yours all 0, then how much it turns per degree of each, (k + 1,). ValueError if
+    """The line closest to a joint's points (for two human angles, the plane), by least squares:
+    its angle with the human ones all 0, then how much it turns per degree of each, (k + 1,). ValueError if
     the points cannot make one."""
     k = len(FOLLOWS[joint])
     names = ", ".join(FOLLOWS[joint])
     if k == 0:
-        raise ValueError(f"{joint} follows none of your angles: it has no calibration")
+        raise ValueError(f"{joint} follows no human angle: it has no calibration")
     yours, its = [], []
     for key, value in points.items():
         x = np.atleast_1d(np.asarray(key, dtype=float))
         if x.shape != (k,) or not np.all(np.isfinite(x)) or not np.isfinite(float(value)):
-            raise ValueError(f"{joint}: a point is {k} angle(s) of yours ({names}) and its angle, in degrees, not {key!r}: {value!r}")
+            raise ValueError(f"{joint}: a point is {k} human angle(s) ({names}) and its angle, in degrees, not {key!r}: {value!r}")
         yours.append(x)
         its.append(float(value))
     a = np.c_[np.ones(len(yours)), np.array(yours, dtype=float).reshape(-1, k)]
     if np.linalg.matrix_rank(a) < k + 1:
-        raise ValueError(f"{joint} needs two points or more, at different angles of yours ({names})" if k == 1
+        raise ValueError(f"{joint} needs two points or more, at different human angles ({names})" if k == 1
                          else f"{joint} needs {k + 1} points or more, not all on one line ({names})")
     return np.linalg.lstsq(a, np.array(its), rcond=None)[0]
 
@@ -297,12 +297,12 @@ _LINES: dict = {}  # joint -> (its points, as items, when fitted; its line)
 
 
 def calibrated(joint: str, *yours: float) -> float:
-    """The angle of the ADAPT joint, in degrees, for these angles of yours, in degrees (its
+    """The angle of the ADAPT joint, in degrees, for these human angles, in degrees (its
     :data:`FOLLOWS`, in that order): the line closest to its :data:`CALIBRATION` points (the plane,
-    for two angles of yours); before its limits. ``calibrated("thumb_CMC2", 20, 35)`` is the CMC2
-    for your thumb's base at 20° and spread at 35°."""
+    for two human angles); before its limits. ``calibrated("thumb_CMC2", 20, 35)`` is the CMC2
+    for the human thumb's base at 20° and spread at 35°."""
     if len(yours) != len(FOLLOWS[joint]):
-        raise TypeError(f"{joint} follows {len(FOLLOWS[joint])} angle(s) of yours ({', '.join(FOLLOWS[joint])}), not {len(yours)}")
+        raise TypeError(f"{joint} follows {len(FOLLOWS[joint])} human angle(s) ({', '.join(FOLLOWS[joint])}), not {len(yours)}")
     if not yours:
         return 0.0
     points = CALIBRATION[joint]
@@ -315,10 +315,10 @@ def calibrated(joint: str, *yours: float) -> float:
 
 
 def _points(joint: str, rows) -> dict:
-    """A joint's points from rows ``[[your angle(s)..., its angle], ...]``, checked and sorted."""
+    """A joint's points from rows ``[[human angle(s)..., its angle], ...]``, checked and sorted."""
     k = len(FOLLOWS.get(joint, ()))
     if k == 0:
-        raise ValueError(f"{joint!r} is not an ADAPT joint that follows yours (adapt.FOLLOWS)")
+        raise ValueError(f"{joint!r} is not an ADAPT joint that follows a human angle (adapt.FOLLOWS)")
     ok = isinstance(rows, list) and all(
         isinstance(row, list) and len(row) == k + 1
         and all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in row) for row in rows)
@@ -335,7 +335,7 @@ def _number(v):
 
 
 def _rows(points: dict) -> list:
-    """A joint's points as rows ``[[your angle(s)..., its angle], ...]``."""
+    """A joint's points as rows ``[[human angle(s)..., its angle], ...]``."""
     return [[*(_number(x) for x in np.atleast_1d(key)), _number(value)] for key, value in points.items()]
 
 
@@ -359,7 +359,7 @@ def load_calibration(path: str | os.PathLike) -> None:
 def save_calibration(path: str | os.PathLike) -> Path:
     """Save the calibration as it is now, every joint's points, for :func:`load_calibration` and
     ``scripts/set_calibration.py``. As JSON: ``{"thumb_IP": [[0, 0], [45, 90]], ...}``, each point
-    your angle(s) then its angle, in degrees. Returns where it saved."""
+    the human angle(s) then its angle, in degrees. Returns where it saved."""
     path = Path(path)
     lines = [f"  {json.dumps(joint)}: {json.dumps(_rows(CALIBRATION[joint]))}" for joint in JOINTS if joint in CALIBRATION]
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -391,12 +391,12 @@ def _wanted(hand: Hand) -> np.ndarray:
 
 # -- The fit ---------------------------------------------------------------------------------- #
 
-#: Fit the ADAPT fingers to yours, around the thumb (True, the default of :func:`joint_angles` and
+#: Fit the ADAPT fingers to the human ones, around the thumb (True, the default of :func:`joint_angles` and
 #: :func:`motor_angles`), or have them follow the calibration too, joint for joint (False). Change
 #: it at any time: ``metaquest-teleop --no-adapt-fit`` sets it to False.
 FIT = True
 
-# How much each of a finger's points counts (its PIP, DIP and tip); a pinch (your thumb tip near a
+# How much each of a finger's points counts (its PIP, DIP and tip); a pinch (the human thumb tip near a
 # fingertip); and the pull towards the joint-for-joint pose, which picks one among poses that fit
 # as well [m/rad].
 _POINT_WEIGHTS = np.array([0.5, 0.7, 1.0])
@@ -410,7 +410,7 @@ _YOUR_KNUCKLES, _YOUR_TIPS = [6, 11, 16, 21], [9, 14, 19, 24]
 
 
 def _targets(hand: Hand) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """For your hand, with your knuckles on the ADAPT's (a scale and a shift): where each ADAPT
+    """For the human hand, with the human knuckles on the ADAPT's (a scale and a shift): where each ADAPT
     finger's PIP, DIP and tip should be, (4, 3, 3); the gaps from the thumb tip to each fingertip,
     (4, 3); and how much each gap counts, (4,)."""
     yours = (_FROM_WEBXR @ (hand.rotations[0].T @ (hand.positions - hand.positions[0]).T)).T
@@ -423,7 +423,7 @@ def _targets(hand: Hand) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
 
 
 def _residuals(motors, goal, gaps, pinch, start) -> tuple[np.ndarray, np.ndarray]:
-    """How far the ADAPT fingers are from yours with these motors (61,), and the Jacobian (61, 13)."""
+    """How far the ADAPT fingers are from the human ones with these motors (61,), and the Jacobian (61, 13)."""
     points, axes = _chains(COUPLING @ motors)
     # A point moves with each joint before it: d point / d angle = axis x (point - joint).
     turn = np.cross(axes[:, None], points[:, 3:6, None] - points[:, None, 1:5]) * _BEFORE[None, :, :, None]
@@ -442,7 +442,7 @@ def _residuals(motors, goal, gaps, pinch, start) -> tuple[np.ndarray, np.ndarray
 
 
 def _solve(hand: Hand, clip: bool) -> np.ndarray:
-    """(13,) the motor angles that put the ADAPT fingers closest to yours, the thumb where the
+    """(13,) the motor angles that put the ADAPT fingers closest to the human ones, the thumb where the
     calibration puts it: Levenberg-Marquardt from the joint-for-joint pose, within the motors'
     ranges if ``clip``."""
     low, high = (_MOTOR_LOW.copy(), _MOTOR_HIGH.copy()) if clip else (np.full(13, -np.inf), np.full(13, np.inf))
@@ -491,19 +491,19 @@ def _fitted(hand: Hand, clip: bool) -> np.ndarray:
 
 
 def joint_angles(hand: Hand, clip: bool = True, coupled: bool = True, fit: bool | None = None) -> np.ndarray:
-    """(20,) the ADAPT joint angles for your hand, radians, in :data:`JOINTS` order: a pose it can take.
+    """(20,) the ADAPT joint angles for the human hand, radians, in :data:`JOINTS` order: a pose it can take.
 
-    The thumb follows the calibration (:data:`CALIBRATION`): each of its joints the angles of yours
+    The thumb follows the calibration (:data:`CALIBRATION`): each of its joints the human angles
     it follows (:data:`FOLLOWS`), through its points.
 
     The fit (``fit=True``, the default: :data:`FIT`): the fingers' pose that puts them closest to
-    yours, through the hand's forward kinematics, around that thumb. Your knuckles on its knuckles
-    (a scale and a shift), its fingers' PIP, DIP and tips on yours, and a fingertip as near the
-    thumb tip as yours is, when you pinch. Only poses the hand can take: its motors
+    the human ones, through the hand's forward kinematics, around that thumb. The human knuckles on its knuckles
+    (a scale and a shift), its fingers' PIP, DIP and tips on the human ones, and a fingertip as near the
+    thumb tip as the human one is, in a pinch. Only poses the hand can take: its motors
     (:data:`COUPLING`), within :data:`JOINT_LIMITS` (``clip=False``: without them).
 
     Joint for joint (``fit=False``): the fingers follow the calibration too: a finger's spread,
-    MCP, PIP and DIP follow your spread, base, middle and tip. Then the pose the hand can take, as
+    MCP, PIP and DIP follow the human spread, base, middle and tip. Then the pose the hand can take, as
     in ``virtualmodelcontrol``: a finger's DIP mimics its PIP (both the mean of the two), and one
     motor spreads the fingers (the best fit of the three). The fit starts from this pose.
 
@@ -534,9 +534,9 @@ def motor_angles(source, clip: bool = True, fit: bool | None = None) -> np.ndarr
 
 
 def wrist_pose(hand: Hand) -> Pose:
-    """Your wrist, in the room, with the axes of the ADAPT base frame: +z towards the fingers,
-    +y on the palm side, the thumb towards -x. Put the ADAPT hand's base there (through your arm's
-    calibration) and it faces as your hand does."""
+    """The human wrist, in the room, with the axes of the ADAPT base frame: +z towards the fingers,
+    +y on the palm side, the thumb towards -x. Put the ADAPT hand's base there (through the arm's
+    calibration) and it faces as the human hand does."""
     return Pose(hand.positions[0].copy(), quaternion(hand.rotations[0] @ _FROM_WEBXR))
 
 

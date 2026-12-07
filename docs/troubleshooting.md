@@ -1,10 +1,11 @@
 # Troubleshooting
 
-Look for the message you see. The first table is about the computer, the second about the headset.
+Look for the message in the tables below. The first table is about the computer, the second about
+the headset.
 
 ## On the computer
 
-| You see | What to do |
+| Message or symptom | What to do |
 |---|---|
 | `adb not found` | Install adb, as in [Get started](start.md#1-install) |
 | `no headset on USB` | Wake up the headset, check that developer mode is on, and try another cable. Some cables only charge. |
@@ -12,23 +13,23 @@ Look for the message you see. The first table is about the computer, the second 
 | `waiting for the page` | Open http://localhost:8012 in the browser of the headset |
 | `page open: press Start` | Press Start on that page |
 | `Could not serve on port 8012` | Another copy is already running. Stop it, or choose another port with `--port 8013`. |
-| `ROS 2 not found` | Source ROS in the same terminal, as in [ROS 2](ros.md#run-it). If you don't use ROS, `--no-ros` hides the message. |
+| `ROS 2 not found` | Source ROS in the same terminal, as in [ROS 2](ros.md#run-it). Without ROS, `--no-ros` hides the message. |
 
-If it starts to stream before you press Start, don't worry. The headset was still running from the
-last time and has reconnected.
+It may start to stream before Start is pressed, and this is fine. The headset was still running from
+the last time and has reconnected.
 
 ## In the headset
 
-| You see | What to do |
+| Message or symptom | What to do |
 |---|---|
 | *This site can't provide a secure connection* | Type the whole address, with `http://` in front: **http://localhost:8012** |
-| *WebXR is not available* | Use exactly `http://localhost:8012`, not the address of your computer |
+| *WebXR is not available* | Use exactly `http://localhost:8012`, not the address of the computer |
 | *Hand tracking is unavailable* | Turn on hand tracking in the settings and put the controllers down |
 | Everything is black after Start | Update the package with `pip install --upgrade metaquest-teleop` |
 
 ## The headset never asks to allow USB debugging
 
-First check that developer mode is on and that your cable can transfer data. On Linux this should
+First check that developer mode is on and that the cable can transfer data. On Linux this should
 print a line when the headset is connected:
 
 ```bash
@@ -54,5 +55,5 @@ sudo apt install android-sdk-platform-tools-common
 
 ## Something else
 
-Please [open an issue](https://github.com/vigno0405/MetaQuestTeleop/issues), and include what the
-terminal prints and which headset you have.
+[Open an issue](https://github.com/vigno0405/MetaQuestTeleop/issues), with the output of the
+terminal and the model of the headset.

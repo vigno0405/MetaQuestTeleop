@@ -4,25 +4,24 @@ hide-navigation: true
 
 # metaquest-teleop
 
-Put on a Meta Quest, plug it into your computer, and get your hands in Python. We wrote this package
-to teleoperate robot hands and arms, but you can use it for anything that needs hand tracking.
+Hand tracking from a Meta Quest to Python, over a USB cable. The package is made for the
+teleoperation of robot hands and arms, and works for anything else that needs hand tracking.
 
 ![The 3D view: a right hand on its forearm, with its joint angles](_static/view-hand.png)
 
 ## How it works
 
-You don't have to install any app on the headset. It opens a web page in its own browser, and the
-page sends your hands to the computer through the USB cable, up to 120 times per second.
+No app has to be installed on the headset. The headset opens a web page in its own browser, and the
+page sends the hands to the computer through the USB cable, up to 120 times per second.
 
-<img class="diagram" src="_static/data-path.svg" alt="The Quest's browser page sends every frame over the USB cable to your computer, where your Python code, the dashboard and other programs receive it">
+<img class="diagram" src="_static/data-path.svg" alt="The Quest's browser page sends every frame over the USB cable to the computer, where a Python program, the dashboard and other programs receive it">
 
-For each hand you get the pose of the wrist, the position of 25 joints and 20 joint angles. You can
-read them in Python, receive them on ROS 2 topics, or just look at them.
+Each hand consists of the pose of the wrist, the position of 25 joints and 20 joint angles. They can
+be read in Python, received on ROS 2 topics, or just displayed.
 
 ## Try it
 
-You can play with [the 3D view](view.md#try-it-here) right now, in your browser and without a
-headset.
+[The 3D view](view.md#try-it-here) also works in the browser, without a headset.
 
 With a headset, it takes three steps:
 
@@ -35,7 +34,7 @@ through everything step by step.
 
 ## A first program
 
-This prints where your right wrist is, and how far your thumb is from your index:
+This prints where the right wrist is, and how far the thumb is from the index:
 
 ```python
 from metaquest_teleop import QuestHands
@@ -49,17 +48,17 @@ with QuestHands() as quest:
 
 ## Where to go next
 
-- [Use it in Python](python.md) shows everything you can read from a frame.
-- [Teleoperation](teleop.md) is for moving a robot: your right hand drives it, your left hand pauses
+- [Use it in Python](python.md) shows everything that a frame contains.
+- [Teleoperation](teleop.md) is about moving a robot: the right hand drives it, the left hand pauses
   it.
 - [ROS 2](ros.md) lists the topics.
-- [ADAPT hand](adapt.md) is for you if this is the robot hand you use.
+- [ADAPT hand](adapt.md) is about using this robot hand.
 
 ## Authors
 
 metaquest-teleop was written by Gregorio Valenti and Lorenzo Vignoli. The source is on
-[GitHub](https://github.com/vigno0405/MetaQuestTeleop), under the MIT license. If you find a
-problem, please open an issue there.
+[GitHub](https://github.com/vigno0405/MetaQuestTeleop), under the MIT license. Problems can be
+reported there as issues.
 
 ```{toctree}
 :hidden:

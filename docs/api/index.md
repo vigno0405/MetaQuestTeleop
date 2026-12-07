@@ -1,10 +1,10 @@
 # API
 
-Everything you need is in `metaquest_teleop`. Start with `QuestHands`; each frame it gives you
-is a `Frame`, which holds up to two `Hand`s, whose joints are `Pose`s.
+Everything is in `metaquest_teleop`. Start with `QuestHands`. Each frame it returns is a `Frame`,
+which holds up to two `Hand`s, whose joints are `Pose`s.
 
-Below, *method* is something you call with `()`, like `quest.wait()`; *property* and
-*attribute* are values you read, like `hand.pinch`.
+Below, a *method* is called with `()`, like `quest.wait()`, while a *property* or an *attribute* is
+a value to read, like `hand.pinch`.
 
 ## QuestHands: the stream
 

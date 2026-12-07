@@ -1,7 +1,6 @@
 # Use it in Python
 
-Everything starts from `QuestHands`. It waits for the headset, receives the frames and gives them to
-you:
+Everything starts from `QuestHands`. It waits for the headset, receives the frames and returns them:
 
 ```python
 from metaquest_teleop import QuestHands
@@ -14,22 +13,22 @@ with QuestHands() as quest:
             print(hand.wrist.position, hand.pinch)
 ```
 
-Your program takes the place of the `metaquest-teleop` command, so don't run both. They would use
-the same port. In the headset nothing changes: open the page and press Start. The [3D view](view.md)
+The program takes the place of the `metaquest-teleop` command, so don't run both. They would use the
+same port. In the headset nothing changes: open the page and press Start. The [3D view](view.md)
 works too.
 
-By default you get only the right hand. Use `QuestHands(hands="both")` for both, or `hands="left"`
-for the left one.
+By default only the right hand is streamed. Use `QuestHands(hands="both")` for both, or
+`hands="left"` for the left one.
 
 ## Three ways to get a frame
 
 **Wait for the next one.** `quest.wait()` returns as soon as a new frame arrives. This is the
-simplest choice when your program only reacts to the hands.
+simplest choice for a program that only reacts to the hands.
 
 **Take the newest one.** `quest.latest()` returns immediately. Use it in a control loop that runs at
 its own rate.
 
-**Get a call for each one.** After `quest.on_frame(f)`, your function `f(frame)` is called for every
+**Get a call for each one.** After `quest.on_frame(f)`, the function `f(frame)` is called for every
 frame.
 
 ## What is in a frame
@@ -51,8 +50,8 @@ defined.
 
 ## Move a robot
 
-You could build a controller on these numbers directly, but then you also have to decide what
-happens when a hand disappears or when you need a break. [Teleoperation](teleop.md) already does
+A controller could be built on these numbers directly, but it would also have to decide what happens
+when a hand disappears or when the operator needs a break. [Teleoperation](teleop.md) already does
 this.
 
 ## From another language

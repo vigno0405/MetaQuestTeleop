@@ -3,7 +3,7 @@
     from metaquest_teleop import QuestHands, Teleop
 
     with QuestHands() as quest:
-        teleop = Teleop(quest)   # your right hand drives, your left hand pauses
+        teleop = Teleop(quest)   # the right hand drives, the left hand pauses
         while True:
             command = teleop.command()
             if command.hold:
@@ -11,16 +11,16 @@
             else:
                 ...              # send command.wrist (the arm) and command.motors (the hand)
 
-- Pinch with the left hand: the robot holds still where it is, and your right hand can move
+- Pinch with the left hand: the robot holds still where it is, and the right hand can move
   freely.
-- Release the pinch: the robot follows your right hand again, from where it stopped: it moves
-  as your hand moves from there, without jumping.
+- Release the pinch: the robot follows the right hand again, from where it stopped: it moves
+  as the human hand moves from there, without jumping.
 - For safety the robot also holds while the left hand or the right hand is not seen, or while
   frames stop coming.
 
 The targets are those of the ADAPT hand (``metaquest_teleop.adapt``): its joint and motor
-angles, and the wrist with its axes. ``Teleop(quest, adapt=False)`` gives your own joint angles
-and your wrist with its own axes instead, for any robot.
+angles, and the wrist with its axes. ``Teleop(quest, adapt=False)`` gives the human joint angles
+and the human wrist with its own axes instead, for any robot.
 """
 
 from __future__ import annotations
@@ -52,10 +52,10 @@ class Command:
     #: Why it holds, such as ``"left hand pinching"``; empty while it moves.
     reason: str
     #: Where the robot's wrist goes: room coordinates, with the ADAPT hand's axes (with
-    #: ``adapt=False``, your wrist's). It starts at your wrist and then moves as your hand moves,
+    #: ``adapt=False``, the human wrist's). It starts at the human wrist and then moves as the human hand moves,
     #: except while holding. None before the first move.
     wrist: Pose | None
-    #: (20,) the ADAPT hand's joint angles, within limits (with ``adapt=False``, yours, in
+    #: (20,) the ADAPT hand's joint angles, within limits (with ``adapt=False``, the human ones, in
     #: ``ANGLE_NAMES`` order); unchanged while holding.
     joints: np.ndarray | None
     #: (13,) the ADAPT hand's motor angles; unchanged while holding. None with ``adapt=False``.
@@ -70,7 +70,7 @@ class Teleop:
     The driving hand is the hand ``quest`` keeps (the right one by default, also with
     ``hands="both"``); the other one gives the gestures. ``pinch_on`` and ``pinch_off`` [m] are
     when its pinch closes and opens again; ``stale`` [s] how long without a frame before holding.
-    ``adapt=False`` drives any robot: your joint angles and your wrist's axes, no motors.
+    ``adapt=False`` drives any robot: the human joint angles and the human wrist's axes, no motors.
     """
 
     def __init__(self, quest: QuestHands, pinch_on: float = PINCH_ON, pinch_off: float = PINCH_OFF,
@@ -80,7 +80,7 @@ class Teleop:
         self.gesture = "right" if self.drive == "left" else "left"
         self.pinch_on, self.pinch_off, self.stale = pinch_on, pinch_off, stale
         self._pinching = False
-        self._anchor: tuple[Pose, Pose] | None = None  # your wrist and the robot's when it last started
+        self._anchor: tuple[Pose, Pose] | None = None  # the human wrist and the robot's when it last started
         self._wrist: Pose | None = None
         self._joints: np.ndarray | None = None
         self._motors: np.ndarray | None = None
