@@ -1,26 +1,24 @@
 # Teleoperation
 
-One hand drives the robot, the other one pauses it. By default your right hand drives and your
-left hand gives the gestures:
+Moving a robot with your hand sounds easy until your arm gets tired, or you reach the edge of the
+table and the robot still has to go further. You need a way to say "wait, hold still while I move".
+Here your right hand drives the robot, and your left hand does that:
 
 | Your left hand | The robot |
 |---|---|
-| open | follows your right hand |
-| pinching | holds still where it is, while your right hand moves freely |
-| released | follows your right hand again, from where it stopped: it does not jump |
-| not seen | holds, for safety |
+| is open | follows your right hand |
+| pinches | holds still, while your right hand can move freely |
+| opens again | follows your right hand from where it stopped, without jumping |
+| is not visible | holds still, to be safe |
 
-It also holds while your right hand is not seen, and when frames stop coming for 0.1 s. The
-dashboard's **robot** line and the [3D view](view.md) show what it does.
-
-## With ROS 2
-
-`metaquest-teleop` publishes it all: `/metaquest/teleop/hold` (true: keep the robot still),
-`/metaquest/teleop/state` (`moving`, or why it holds), `/metaquest/teleop/wrist` (where the
-robot's wrist goes), and the ADAPT hand's joints and motors, which hold still while it holds.
-See [ROS 2](ros.md).
+The robot also holds when the headset doesn't see your right hand, and when no frame has arrived for
+0.1 s. The **robot** line in the terminal and in the [3D view](view.md) always tells you whether it
+would move, and if not, why.
 
 ## In Python
+
+`Teleop` follows these rules for you. You ask it for a command as often as you like, and send the
+command to your robot:
 
 ```python
 import time
@@ -32,22 +30,44 @@ with QuestHands() as quest:
     while True:
         command = teleop.command()
         if command.hold:
-            pass  # keep the robot where it is (command.reason says why)
+            pass  # keep the robot where it is
         else:
-            pass  # send command.wrist to the arm and command.motors to the ADAPT hand
+            pass  # send command.wrist to the arm and command.motors to the hand
         time.sleep(0.01)
 ```
 
-| `command.` | |
+A command contains:
+
+| | |
 |---|---|
-| `hold` | true: keep the robot where it is |
-| `reason` | why it holds, such as `left hand pinching`; empty while it moves |
-| `wrist` | where the robot's wrist goes: it starts at your wrist, then moves as your hand moves, except while holding. Room coordinates, with the [ADAPT hand's axes](adapt.md#the-wrist) |
-| `joints`, `motors` | the ADAPT hand's 20 joint and 13 motor angles, within its limits; unchanged while holding |
+| `hold` | True when the robot has to stay where it is |
+| `reason` | Why it holds, such as `left hand pinching` |
+| `wrist` | Where the wrist of the robot should go, in the coordinates of the room. It starts at your wrist, and from then on it moves as your hand moves, except while holding. |
+| `joints`, `motors` | The 20 joint angles and 13 motor angles of the [ADAPT hand](adapt.md), within its limits |
 
-`Teleop(quest, pinch_on=0.02, pinch_off=0.04)` sets when the pinch closes and opens again, in
-metres; the gap between the two keeps a half-open pinch from flickering.
+:::{note}
+`wrist` is in the room, not in the base of your robot. Take the motion since the start and apply it
+to the pose your robot started from, and it won't jump when you begin.
+:::
 
-For a robot other than the ADAPT hand, `Teleop(quest, adapt=False)` (`metaquest-teleop
---no-adapt`) gives your own joint angles in `command.joints` and your wrist's own axes in
-`command.wrist`, with no motors.
+### With another robot hand
+
+`Teleop(quest, adapt=False)` leaves out the ADAPT hand. `command.joints` then contains your own
+joint angles, `command.wrist` has the axes of your own wrist, and there are no motors.
+
+### Adjusting the pinch
+
+The pinch starts when your thumb and index are closer than 2 cm and ends when they are more than 4
+cm apart. The two values are different on purpose, because with a single one a half-open pinch would
+flicker. You can change them in meters:
+
+```python
+teleop = Teleop(quest, pinch_on=0.02, pinch_off=0.04)
+```
+
+## With ROS 2
+
+You don't need to write any Python for this. `metaquest-teleop` publishes the same command on three
+topics: `/metaquest/teleop/hold`, `/metaquest/teleop/state`, which says why the robot holds, and
+`/metaquest/teleop/wrist`. The joints and the motors of the ADAPT hand have their own topics, and
+they stay still while the robot holds. [ROS 2](ros.md) has the complete list and an example.

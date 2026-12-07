@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.2 (2026-12-07)
+
+- The documentation and the README are rewritten, to be easier to read and to follow step by step. The page on the
+  ADAPT hand is now three: how to use it, how to calibrate it, and how the conversion works.
+- Nothing changes in the code.
+
 ## 1.0.1 (2026-12-07)
 
 - The ADAPT fingertips are at the end of their last bones (`adapt.TIP_OFFSETS`), as in

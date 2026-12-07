@@ -1,48 +1,62 @@
 # ROS 2
 
-`metaquest-teleop` publishes the hands on ROS 2 topics, with standard messages only, so it works
-on ROS 2 Humble and Jazzy with nothing to build.
+If you use ROS 2, you can receive your hands on topics without writing any Python. There is nothing
+to build, because all the messages are standard ones. We test it with Humble and Jazzy.
 
 ## Run it
 
-Source ROS, then run it from any Python environment, a conda one too:
+Source ROS, then start the program in the same terminal:
 
 ```bash
 source /opt/ros/jazzy/setup.bash          # or humble
 metaquest-teleop
 ```
 
-It says `publishing on ROS 2`, and `ros2 topic list` shows the `/metaquest/...` topics. ROS 2
-runs on its own Python (3.10 for Humble, 3.12 for Jazzy); from another one, such as a conda
-environment with Python 3.10, it publishes through a small helper with ROS's Python, and says
-so. Without ROS it runs as usual and says it is not publishing. `--ros` makes ROS required,
-`--no-ros` turns it off, and `--no-adapt` leaves out the ADAPT hand's topics.
+It should say `publishing on ROS 2`. In another terminal, `ros2 topic list` shows the topics that
+start with `/metaquest`.
+
+You can run it from any Python environment, also from conda. ROS works only with its own version of
+Python, 3.10 for Humble and 3.12 for Jazzy. If your environment has another one, `metaquest-teleop`
+starts a small helper with the Python of ROS and tells you so.
+
+If ROS is not sourced, the program works as usual and says that it is not publishing. Add `--ros` if
+you want it to stop with an error instead.
 
 ## Topics
 
-| Topic | Message | |
-|---|---|---|
-| `/metaquest/right/joint_states` | `sensor_msgs/JointState` | your 20 joint angles, radians |
-| `/metaquest/right/wrist` | `geometry_msgs/PoseStamped` | your wrist |
-| `/metaquest/right/joints` | `geometry_msgs/PoseArray` | your 25 joints |
-| `/metaquest/right/pinch` | `std_msgs/Float64` | thumb tip to index tip, metres |
-| `/metaquest/adapt/joint_states` | `sensor_msgs/JointState` | the ADAPT hand's 20 joint angles |
-| `/metaquest/adapt/motors` | `sensor_msgs/JointState` | its 13 motor angles, then its 2 wrist motors at 0 ([fixed](adapt.md#the-wrist)): targets for a PID |
-| `/metaquest/adapt/wrist` | `geometry_msgs/PoseStamped` | your wrist, with the ADAPT axes |
-| `/metaquest/teleop/hold` | `std_msgs/Bool` | true: keep the robot still ([teleoperation](teleop.md)) |
-| `/metaquest/teleop/state` | `std_msgs/String` | `moving`, or why it holds |
-| `/metaquest/teleop/wrist` | `geometry_msgs/PoseStamped` | where the robot's wrist goes |
+**Your hand.** With `--hands both`, the same topics exist for `left`.
 
-Your hand's `/metaquest/right/...` topics always come; the `/metaquest/adapt/...` ones come
-with them while the ADAPT hand is on, the default, and not with `--no-adapt`. Every frame
-publishes, up to 120 times a second. The ADAPT joints and motors hold still while
-the robot holds; `hold` and `state` keep coming, ten times a second, while frames stop. Poses
-are in the frame `metaquest_floor`, the headset's room: x right, y up, −z forward. With
-`--hands both`, the left hand has its own `/metaquest/left/...` topics.
+| Topic | Message | Content |
+|---|---|---|
+| `/metaquest/right/joint_states` | `sensor_msgs/JointState` | Your 20 joint angles, in radians |
+| `/metaquest/right/wrist` | `geometry_msgs/PoseStamped` | Your wrist |
+| `/metaquest/right/joints` | `geometry_msgs/PoseArray` | Your 25 joints |
+| `/metaquest/right/pinch` | `std_msgs/Float64` | From the tip of the thumb to the tip of the index, in meters |
+
+**The command for the robot**, as explained in [Teleoperation](teleop.md).
+
+| Topic | Message | Content |
+|---|---|---|
+| `/metaquest/teleop/hold` | `std_msgs/Bool` | True when the robot has to stay where it is |
+| `/metaquest/teleop/state` | `std_msgs/String` | `moving`, or the reason why it holds |
+| `/metaquest/teleop/wrist` | `geometry_msgs/PoseStamped` | Where the wrist of the robot should go |
+
+**The ADAPT hand.** These stay still while the robot holds, and `--no-adapt` leaves them out.
+
+| Topic | Message | Content |
+|---|---|---|
+| `/metaquest/adapt/joint_states` | `sensor_msgs/JointState` | Its 20 joint angles |
+| `/metaquest/adapt/motors` | `sensor_msgs/JointState` | Its 13 motor angles, then the 2 motors of its wrist, which [stay at 0](adapt.md#the-wrist) |
+| `/metaquest/adapt/wrist` | `geometry_msgs/PoseStamped` | Your wrist, with the axes of the ADAPT hand |
+
+Every frame is published, up to 120 per second. If the frames stop, `hold` and `state` still arrive
+ten times per second, so your robot always knows that it has to hold. The poses are in the frame
+`metaquest_floor`, the [room of the headset](data.md#units-and-axes).
 
 ## A controller
 
-The ADAPT motors, with the hold:
+This node moves the motors of the ADAPT hand, and respects the hold. It starts with `hold = True`,
+so that nothing moves until the first message has arrived:
 
 ```python
 import rclpy
@@ -70,7 +84,9 @@ node.create_subscription(JointState, "/metaquest/adapt/motors", on_motors, 10)
 rclpy.spin(node)
 ```
 
-## From Python
+## Publish from your own program
+
+If you already use `QuestHands` in Python, you can publish from there too:
 
 ```python
 from metaquest_teleop import QuestHands, Teleop
@@ -82,5 +98,5 @@ with QuestHands() as quest:
     ros.close()
 ```
 
-From any Python, as the command. To publish from your own rclpy node, give it as `node=`: that
-needs ROS's Python.
+This also works from any Python. Only if you want to publish from an existing `rclpy` node, with
+`node=`, do you need the Python of ROS.

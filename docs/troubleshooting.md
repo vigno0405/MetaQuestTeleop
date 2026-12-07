@@ -1,25 +1,58 @@
 # Troubleshooting
 
-| You see | Do this |
+Look for the message you see. The first table is about the computer, the second about the headset.
+
+## On the computer
+
+| You see | What to do |
 |---|---|
-| `adb not found` | install adb ([get started](start.md#1-install)) |
-| `no headset on USB` | use a data cable, turn developer mode on, wake the headset |
-| `headset not authorised` | put the headset on and accept *Allow USB debugging* |
-| `waiting for the page` | open http://localhost:8012 in the Quest's browser |
-| `page open: press Start` | press Start on the page in the headset |
-| streaming without pressing Start | normal: the headset was still streaming from before, and its page reconnects by itself |
-| *WebXR is not available*, in the headset | open exactly `http://localhost:8012`, not the computer's address |
-| *This site can't provide a secure connection*, in the headset | type the address with `http://`: **http://localhost:8012** |
-| all black in the headset after Start | update: `pip install --upgrade metaquest-teleop` |
-| *Hand tracking is unavailable*, in the headset | turn hand tracking on and put the controllers down |
-| `Could not serve on port 8012` | another copy is running: stop it, or use `--port 8013` |
+| `adb not found` | Install adb, as in [Get started](start.md#1-install) |
+| `no headset on USB` | Wake up the headset, check that developer mode is on, and try another cable. Some cables only charge. |
+| `headset not authorised` | Put on the headset and accept *Allow USB debugging* |
+| `waiting for the page` | Open http://localhost:8012 in the browser of the headset |
+| `page open: press Start` | Press Start on that page |
+| `Could not serve on port 8012` | Another copy is already running. Stop it, or choose another port with `--port 8013`. |
+| `ROS 2 not found` | Source ROS in the same terminal, as in [ROS 2](ros.md#run-it). If you don't use ROS, `--no-ros` hides the message. |
 
-**No *Allow USB debugging* question in the headset.** Turn developer mode on, use a data cable,
-and check that `lsusb | grep 2833` shows the headset. The question waits in the headset's
-notifications; `adb kill-server` then `adb devices` asks again.
+If it starts to stream before you press Start, don't worry. The headset was still running from the
+last time and has reconnected.
 
-**Linux: `adb devices` says `no permissions`.** Run
-`sudo apt install android-sdk-platform-tools-common`, then unplug and replug the headset.
+## In the headset
 
-**`ROS 2 not found`.** Source ROS first, in the same terminal: `source /opt/ros/jazzy/setup.bash`
-(or humble), as in [ROS 2](ros.md). `--no-ros` hides the message.
+| You see | What to do |
+|---|---|
+| *This site can't provide a secure connection* | Type the whole address, with `http://` in front: **http://localhost:8012** |
+| *WebXR is not available* | Use exactly `http://localhost:8012`, not the address of your computer |
+| *Hand tracking is unavailable* | Turn on hand tracking in the settings and put the controllers down |
+| Everything is black after Start | Update the package with `pip install --upgrade metaquest-teleop` |
+
+## The headset never asks to allow USB debugging
+
+First check that developer mode is on and that your cable can transfer data. On Linux this should
+print a line when the headset is connected:
+
+```bash
+lsusb | grep 2833
+```
+
+If it does, the question may be waiting in the notifications of the headset. To make it ask again,
+run:
+
+```bash
+adb kill-server
+adb devices
+```
+
+## `adb devices` says `no permissions`
+
+This happens on Linux when the rules for Android devices are missing. Install them, then unplug the
+headset and plug it in again:
+
+```bash
+sudo apt install android-sdk-platform-tools-common
+```
+
+## Something else
+
+Please [open an issue](https://github.com/vigno0405/MetaQuestTeleop/issues), and include what the
+terminal prints and which headset you have.
