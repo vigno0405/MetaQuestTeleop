@@ -99,10 +99,15 @@ DIGIT_JOINTS = {
         ((0.009309, 0.006254, 0.016559), (-0.859324, -0.064308, 0.507372)),
     ),
 }
-#: Each fingertip from its last joint, in that joint's frame [m]: along the last bone, which runs
-#: along -x for the thumb (25 mm, as HumanManipulationVMC draws it) and along +z for the fingers.
-TIP_OFFSETS = {"thumb": np.array([-0.025, 0.0, 0.0]),
-               **{d: np.array([0.0, 0.0, 0.0175]) for d in ("index", "middle", "ring", "pinky")}}
+#: Each fingertip from its last joint, in that joint's frame [m], as in ``virtualmodelcontrol``
+#: from 2.5.1: 17.5 mm along each finger's last bone, 25 mm along -x for the thumb.
+TIP_OFFSETS = {
+    "thumb": np.array([-0.025, 0.0, 0.0]),
+    "index": np.array([-0.0023, 0.0056, 0.0164]),
+    "middle": np.array([0.0008, 0.0061, 0.0164]),
+    "ring": np.array([0.0045, 0.0061, 0.0158]),
+    "pinky": np.array([0.0081, 0.0055, 0.0145]),
+}
 
 _AXES = np.array([[np.asarray(a) / np.linalg.norm(a) for _, a in DIGIT_JOINTS[d]] for d in DIGITS])  # (5, 4, 3)
 _OFFSETS = np.array([[o for o, _ in DIGIT_JOINTS[d]] for d in DIGITS], dtype=float)  # (5, 4, 3)

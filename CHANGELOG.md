@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.1 (2026-12-07)
+
+- The ADAPT fingertips are at the end of their last bones (`adapt.TIP_OFFSETS`), as in
+  `virtualmodelcontrol` 2.5.1. They were 17.5 mm along the hand's +z, 6 to 10 mm to the side of
+  the bones, and the fit, which puts them on yours, bent the fingers to make up for it. For the
+  same hand of yours, the ADAPT's PIP and DIP now bend about 4 to 7° less on average (up to 9°)
+  and its index, middle and ring MCP 1 to 2° more; an open hand stays open. The 3D view draws the
+  fingers straight. The thumb, its calibration, and the hand joint for joint (`fit=False`) do not
+  change.
+
 ## 1.0.0 (2026-11-17)
 
 The first stable release: the stream, the 3D view, the teleoperation, ROS 2 and the ADAPT hand,

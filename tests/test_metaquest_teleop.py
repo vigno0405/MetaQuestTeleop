@@ -419,7 +419,7 @@ process.stdout.write(JSON.stringify({{
 # -- the ADAPT hand ---------------------------------------------------------------------------- #
 
 def test_adapt_geometry_is_the_one_of_virtualmodelcontrol():
-    vmc = pytest.importorskip("virtualmodelcontrol")
+    vmc = pytest.importorskip("virtualmodelcontrol", minversion="2.5.1")  # its fingertips, since then
     from virtualmodelcontrol.robots import adapt as lib
 
     from metaquest_teleop import adapt
@@ -428,12 +428,23 @@ def test_adapt_geometry_is_the_one_of_virtualmodelcontrol():
     assert adapt.MOTORS == lib.HAND_MOTORS
     assert {k: tuple(map(float, v)) for k, v in adapt.JOINT_LIMITS.items()} == {
         k: tuple(map(float, v)) for k, v in lib.HAND_JOINT_LIMITS.items()}
-    # The thumb tip along its last bone (-x), as HumanManipulationVMC draws it; the rest as is.
-    kin = vmc.Kinematics(lib.hand(tip_offsets={"thumb": tuple(adapt.TIP_OFFSETS["thumb"])}))
+    kin = vmc.Kinematics(lib.hand())
     for q in np.random.default_rng(8).uniform(-1, 1, (10, 13)):
         ours = adapt.positions(adapt.COUPLING @ q)
         for digit in adapt.DIGITS:
             assert np.allclose(np.ravel(kin.position(q, f"{digit}/tip")), ours[digit][-1], atol=1e-12)
+
+
+def test_each_fingers_tip_is_in_line_with_its_last_bones():
+    from metaquest_teleop import adapt
+
+    straight = adapt.positions(np.zeros(20))
+    for finger in adapt.DIGITS[1:]:
+        pip, dip, tip = straight[finger][3:6]
+        last, before = tip - dip, dip - pip
+        assert np.linalg.norm(last) == pytest.approx(0.0175, abs=1e-4)
+        cos = last @ before / (np.linalg.norm(last) * np.linalg.norm(before))
+        assert np.degrees(np.arccos(min(cos, 1.0))) < 0.5
 
 
 def test_your_calibration_can_be_changed_at_any_time():
